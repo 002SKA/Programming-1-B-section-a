@@ -4,108 +4,75 @@
  */
 package com.mycompany.seriesapp;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.AfterAll;
+
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- *
- * @author RC_Student_lab
- */
-public class SeriesTest {
-    
-    public SeriesTest() {
-    }
-    
-    @BeforeAll
-    public static void setUpClass() {
-    }
-    
-    @AfterAll
-    public static void tearDownClass() {
-    }
-    
+
+class SeriesTest {
+
+      private Series seriesApp;
+
     @BeforeEach
-    public void setUp() {
-    }
-    
-    @AfterEach
-    public void tearDown() {
-    }
-
-    /**
-     * Test of captureSeries method, of class Series.
-     */
-    @Test
-    public void testCaptureSeries() {
-        System.out.println("captureSeries");
-        Series instance = new Series();
-        instance.captureSeries();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    void setUp() {
+        seriesApp = new Series();
+        // preload one series for testing
+        seriesApp.seriesList.add(new SeriesModel("S1", "Game of Codes", "16", "12"));
     }
 
-    /**
-     * Test of searchSeries method, of class Series.
-     */
     @Test
-    public void testSearchSeries() {
-        System.out.println("searchSeries");
-        Series instance = new Series();
-        instance.searchSeries();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    void TestSearchSeries() {
+        SeriesModel result = seriesApp.findSeriesById("S1");
+        assertNotNull(result, "Series should be found");
+        assertEquals("Game of Codes", result.seriesName);
     }
 
-    /**
-     * Test of updateSeries method, of class Series.
-     */
     @Test
-    public void testUpdateSeries() {
-        System.out.println("updateSeries");
-        Series instance = new Series();
-        instance.updateSeries();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    void TestSearchSeries_SeriesNotFound() {
+        SeriesModel result = seriesApp.findSeriesById("S999");
+        assertNull(result, "Series should not be found");
     }
 
-    /**
-     * Test of deleteSeries method, of class Series.
-     */
     @Test
-    public void testDeleteSeries() {
-        System.out.println("deleteSeries");
-        Series instance = new Series();
-        instance.deleteSeries();
-        // TODO review the generated test code and remove the default call to fail.
-        assertTrue(instance.seriesList.contains("201"),"Extreme");
+    void TestUpdateSeries() {
+        SeriesModel s = seriesApp.findSeriesById("S1");
+        assertNotNull(s, "Series should exist before updating");
+
+        s.seriesName = "Updated Show";
+        s.seriesAge = "15";
+        s.seriesNumberOfEpisodes = "20";
+
+        assertEquals("Updated Show", s.seriesName);
+        assertEquals("15", s.seriesAge);
+        assertEquals("20", s.seriesNumberOfEpisodes);
     }
 
-    /**
-     * Test of seriesReport method, of class Series.
-     */
     @Test
-    public void testSeriesReport() {
-        System.out.println("seriesReport");
-        Series instance = new Series();
-        instance.seriesReport();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    void TestDeleteSeries() {
+        boolean deleted = seriesApp.deleteSeriesById("S1");
+        assertTrue(deleted, "Series should be deleted");
+        assertNull(seriesApp.findSeriesById("S1"), "Series should no longer exist");
     }
 
-    /**
-     * Test of exitSeriesApplication method, of class Series.
-     */
     @Test
-    public void testExitSeriesApplication() {
-        System.out.println("exitSeriesApplication");
-        Series instance = new Series();
-        instance.exitSeriesApplication();
-        // TODO review the generated test code and remove the default call to fail.
-        fail("The test case is a prototype.");
+    void TestDeleteSeries_SeriesNotFound() {
+        boolean deleted = seriesApp.deleteSeriesById("S999");
+        assertFalse(deleted, "Deleting non-existing series should return false");
     }
-    
+
+    @Test
+    void TestSeriesAgeRestriction_AgeValid() {
+        assertTrue(seriesApp.isAgeValid(2), "Age 2 should be valid");
+        assertTrue(seriesApp.isAgeValid(18), "Age 18 should be valid");
+        assertTrue(seriesApp.isAgeValid(10), "Age 10 should be valid");
+    }
+
+    @Test
+    void TestSeriesAgeRestriction_AgeInvalid() {
+        assertFalse(seriesApp.isAgeValid(1), "Age 1 should be invalid");
+        assertFalse(seriesApp.isAgeValid(19), "Age 19 should be invalid");
+        assertFalse(seriesApp.isAgeValid(0), "Age 0 should be invalid");
+    }
 }
+

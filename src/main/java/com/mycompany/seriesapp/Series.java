@@ -12,14 +12,12 @@ import java.util.Scanner;
  * @author RC_Student_lab
  */
 class Series {
+    
+    // This will hold all the series in memory
     public ArrayList<SeriesModel> seriesList = new ArrayList<>();
     public Scanner input = new Scanner(System.in);
 
-    // Default constructor (needed so we can call new Series(); in main)
-    public Series() {
-    }
-
-    // 1. Capture a new series
+    // Capture a new series
     public void captureSeries() {
         System.out.println("\n--- Capture New TV Series ---");
 
@@ -29,130 +27,166 @@ class Series {
         System.out.print("Enter Series Name: ");
         String name = input.nextLine();
 
-        // Validate age restriction between 2 and 18
         String age;
         while (true) {
             System.out.print("Enter Age Restriction (2 - 18): ");
             age = input.nextLine();
+
             try {
                 int ageNum = Integer.parseInt(age);
-                if (ageNum >= 2 && ageNum <= 18) {
+                if (isAgeValid(ageNum)) {
                     break;
                 } else {
-                    System.out.println("Age must be between 2 and 18.");
+                    System.out.println("Invalid age restriction! Must be between 2 and 18.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Please enter numbers only.");
+                System.out.println("Invalid input! Please enter a number.");
             }
         }
 
         System.out.print("Enter Number of Episodes: ");
         String episodes = input.nextLine();
 
-        // Save into ArrayList
-        seriesList.add(new SeriesModel(id, name, age, episodes));
-        System.out.println("Series details saved successfully.");
+        // Save new series to memory
+        SeriesModel s = new SeriesModel(id, name, age, episodes);
+        seriesList.add(s);
+
+        System.out.println("Series details saved successfully!");
     }
 
-    // 2. Search for a series by ID
+    // Search for a series
     public void searchSeries() {
-        System.out.println("\n--- Search TV Series ---");
-        System.out.print("Enter Series ID: ");
+        System.out.print("\nEnter Series ID to search: ");
         String id = input.nextLine();
 
-        for (SeriesModel s : seriesList) {
-            if (s.seriesId.equalsIgnoreCase(id)) {
-                System.out.println("Series Found!");
-                System.out.println("ID: " + s.seriesId);
-                System.out.println("Name: " + s.seriesName);
-                System.out.println("Age Restriction: " + s.seriesAge);
-                System.out.println("Episodes: " + s.seriesNumberOfEpisodes);
-                return;
-            }
+        SeriesModel result = findSeriesById(id);
+        if (result != null) {
+            System.out.println("Series Found:");
+            printSeries(result);
+        } else {
+            System.out.println("No series found with ID: " + id);
         }
-        System.out.println("No series data found for ID: " + id);
     }
 
-    // 3. Update a series
+    // Update a series
     public void updateSeries() {
-        System.out.println("\n--- Update TV Series ---");
-        System.out.print("Enter Series ID to update: ");
+        System.out.print("\nEnter Series ID to update: ");
         String id = input.nextLine();
 
-        for (SeriesModel s : seriesList) {
-            if (s.seriesId.equalsIgnoreCase(id)) {
-                System.out.print("Enter New Name: ");
-                s.seriesName = input.nextLine();
+        SeriesModel s = findSeriesById(id);
+        if (s != null) {
+            System.out.print("Enter new Series Name: ");
+            s.seriesName = input.nextLine();
 
-                // Validate age restriction
-                while (true) {
-                    System.out.print("Enter New Age Restriction (2 - 18): ");
-                    String age = input.nextLine();
-                    try {
-                        int ageNum = Integer.parseInt(age);
-                        if (ageNum >= 2 && ageNum <= 18) {
-                            s.seriesAge = age;
-                            break;
-                        } else {
-                            System.out.println("Age must be between 2 and 18.");
-                        }
-                    } catch (NumberFormatException e) {
-                        System.out.println("Please enter numbers only.");
+            while (true) {
+                System.out.print("Enter new Age Restriction (2 - 18): ");
+                String newAge = input.nextLine();
+
+                try {
+                    int ageNum = Integer.parseInt(newAge);
+                    if (isAgeValid(ageNum)) {
+                        s.seriesAge = newAge;
+                        break;
+                    } else {
+                        System.out.println("Invalid age restriction! Must be between 2 and 18.");
                     }
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input! Please enter a number.");
                 }
-
-                System.out.print("Enter New Number of Episodes: ");
-                s.seriesNumberOfEpisodes = input.nextLine();
-
-                System.out.println("Series updated successfully.");
-                return;
             }
+
+            System.out.print("Enter new Number of Episodes: ");
+            s.seriesNumberOfEpisodes = input.nextLine();
+
+            System.out.println("Series updated successfully!");
+        } else {
+            System.out.println("No series found with ID: " + id);
         }
-        System.out.println("No series found with ID: " + id);
     }
 
-    // 4. Delete a series
+    // Delete a series
     public void deleteSeries() {
-        System.out.println("\n--- Delete TV Series ---");
-        System.out.print("Enter Series ID to delete: ");
+        System.out.print("\nEnter Series ID to delete: ");
         String id = input.nextLine();
 
-        for (SeriesModel s : seriesList) {
-            if (s.seriesId.equalsIgnoreCase(id)) {
-                System.out.print("Are you sure you want to delete this series? (yes/no): ");
-                String confirm = input.nextLine();
-                if (confirm.equalsIgnoreCase("yes")) {
-                    seriesList.remove(s);
-                    System.out.println("Series deleted successfully.");
-                } else {
-                    System.out.println("Deletion cancelled.");
-                }
-                return;
-            }
+        boolean deleted = deleteSeriesById(id);
+        if (deleted) {
+            System.out.println("Series deleted successfully!");
+        } else {
+            System.out.println("No series found with ID: " + id);
         }
-        System.out.println("No series found with ID: " + id);
     }
 
-    // 5. View report of all series
+    // View report of all series
     public void seriesReport() {
-        System.out.println("\n--- Series Report ---");
         if (seriesList.isEmpty()) {
             System.out.println("No series available.");
             return;
         }
-        for (SeriesModel s : seriesList) {
-            System.out.println("ID: " + s.seriesId);                    
-            System.out.println("Episodes: " + s.seriesNumberOfEpisodes);
-            System.out.println("Name: " + s.seriesName);
-            System.out.println("Age: " + s.seriesAge);
-        } 
-        
-        
+
+        System.out.println("\n--- SERIES REPORT ---");
+
+        for (int i = 0; i < seriesList.size(); i++) {
+            SeriesModel s = seriesList.get(i);
+
+            int order = i + 1;
+            String position;
+            if (order == 1) {
+                position = "1st Series";
+            } else if (order == 2) {
+                position = "2nd Series";
+            } else if (order == 3) {
+                position = "3rd Series";
+            } else {
+                position = order + "th Series";
+            }
+
+            System.out.println(position + ":");
+            printSeries(s);
+            System.out.println("--------------------------");
+        }
+
+        System.out.println("Total number of series: " + seriesList.size());
     }
 
-    // 6. Exit program
+    // Exit the application
     public void exitSeriesApplication() {
-        System.out.println("Exiting application. Goodbye!");
+        System.out.println("Exiting TV Series Management System. Goodbye!");
         System.exit(0);
+    }
+
+    
+
+    // Find series by ID
+    public SeriesModel findSeriesById(String id) {
+        for (SeriesModel s : seriesList) {
+            if (s.seriesId.equalsIgnoreCase(id)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    // Validate age restriction
+    public boolean isAgeValid(int age) {
+        return age >= 2 && age <= 18;
+    }
+
+    // Delete series by ID
+    public boolean deleteSeriesById(String id) {
+        SeriesModel s = findSeriesById(id);
+        if (s != null) {
+            seriesList.remove(s);
+            return true;
+        }
+        return false;
+    }
+
+    // Print details of one series
+    private void printSeries(SeriesModel s) {
+        System.out.println("ID: " + s.seriesId);
+        System.out.println("Name: " + s.seriesName);
+        System.out.println("Age Restriction: " + s.seriesAge);
+        System.out.println("Episodes: " + s.seriesNumberOfEpisodes);
     }
 }
