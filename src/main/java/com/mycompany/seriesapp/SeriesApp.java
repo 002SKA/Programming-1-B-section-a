@@ -10,23 +10,27 @@ import java.util.Scanner;
 public class SeriesApp {
 
     public static void main(String[] args) {
-       Scanner input = new Scanner(System.in);
+      Scanner input = new Scanner(System.in);
         Series seriesApp = new Series();
 
-        // Require user to enter 1 to start program
-        String startOption = "";
-        System.out.println("LATEST SERIES- 2025");
-        System.out.println("**************************");
+        // Welcome message
+        System.out.println("***************************************");
+        System.out.println("Latest Series-2025 ");
+        System.out.println("***************************************");
 
-        while (!startOption.equals("1")) {
-            System.out.print("Enter (1) to access the program: ");
-            startOption = input.nextLine();
-            if (!startOption.equals("1")) {
-                System.out.println("Invalid option. Please enter 1.");
+        // User must type 1 to access the program
+        while (true) {
+            System.out.print("Enter 1 to access the program: ");
+            String choice = input.nextLine();
+
+            if (choice.equals("1")) {
+                break; // Exit loop when correct input is entered
+            } else {
+                System.out.println("Invalid input. Please enter 1 to continue.");
             }
         }
 
-        // Main menu loop
+        // Menu loop
         while (true) {
             System.out.println("\n--- MAIN MENU ---");
             System.out.println("1. Capture a new TV series");
@@ -37,9 +41,9 @@ public class SeriesApp {
             System.out.println("6. Exit");
             System.out.print("Enter your choice: ");
 
-            String choice = input.nextLine();
+            String menuChoice = input.nextLine();
 
-            switch (choice) {
+            switch (menuChoice) {
                 case "1":
                     seriesApp.captureSeries();
                     break;
@@ -57,11 +61,10 @@ public class SeriesApp {
                     break;
                 case "6":
                     seriesApp.exitSeriesApplication();
-                    break;
+                    return; // exit the program
                 default:
-                    System.out.println("Invalid choice. Please enter 1-6.");
+                    System.out.println("Invalid choice. Please select 1 - 6.");
             }
         }
-    
     }
 }
